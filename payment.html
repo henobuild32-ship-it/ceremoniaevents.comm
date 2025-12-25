@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement CÉRÉMONIA - Abonnement Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #166088;
+            --accent-color: #4fc3a1;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        .payment-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent-color);
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .payment-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Main Content */
+        .payment-main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .payment-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .payment-body {
+            padding: 2.5rem;
+        }
+        
+        /* Payment Steps */
+        .payment-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .payment-steps::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: #eee;
+            z-index: 1;
+        }
+        
+        .payment-step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+        
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: #eee;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem;
+            font-weight: bold;
+            color: #666;
+            font-size: 1.2rem;
+            border: 3px solid white;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-step.active .step-number {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+        
+        .payment-step.completed .step-number {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+        
+        .payment-step.completed .step-number::after {
+            content: '✓';
+            font-size: 1.5rem;
+        }
+        
+        .step-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95rem;
+        }
+        
+        .payment-step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        /* Payment Methods */
+        .payment-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .payment-method-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 1.8rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fdfdfd;
+        }
+        
+        .payment-method-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .payment-method-card.selected {
+            border-color: var(--accent-color);
+            background-color: rgba(79, 195, 161, 0.08);
+            box-shadow: 0 5px 15px rgba(79, 195, 161, 0.15);
+        }
+        
+        .payment-method-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .payment-method-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .payment-method-card p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        /* Payment Forms */
+        .payment-step-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .payment-step-content.active {
+            display: block;
+        }
+        
+        .payment-form {
+            display: none;
+            background: #f9f9f9;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+        }
+        
+        .payment-form.active {
+            display: block;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.1);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        /* Payment Summary */
+        .payment-summary {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .payment-summary h4 {
+            color: var(--secondary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 0.5rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #ced4da;
+            color: var(--secondary-color);
+        }
+        
+        /* OFT Specific */
+        .oft-qr-container {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #eee;
+            margin: 1.5rem 0;
+            display: inline-block;
+        }
+        
+        .transaction-details {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            text-align: left;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid #dee2e6;
+        }
+        
+        .transaction-details p {
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .transaction-details strong {
+            color: var(--secondary-color);
+            min-width: 150px;
+        }
+        
+        .timer-display {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 1rem 0;
+        }
+        
+        /* Payment Status */
+        .payment-status {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+        
+        .status-icon {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .status-success .status-icon {
+            color: var(--success-color);
+        }
+        
+        .status-error .status-icon {
+            color: var(--danger-color);
+        }
+        
+        .payment-status h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--secondary-color);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3da88a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 195, 161, 0.3);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #0d4a6e;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-lg {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Footer */
+        .payment-footer {
+            background: var(--dark-color);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        .secure-payment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1rem;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .secure-payment i {
+            color: var(--accent-color);
+        }
+        
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .alert-info {
+            background: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            color: #0d47a1;
+        }
+        
+        .alert-warning {
+            background: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            color: #e65100;
+        }
+        
+        .alert-success {
+            background: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+            color: #1b5e20;
+        }
+        
+        .alert-danger {
+            background: #ffebee;
+            border-left: 4px solid var(--danger-color);
+            color: #c62828;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .payment-steps {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .payment-steps::before {
+                display: none;
+            }
+            
+            .payment-methods-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .payment-body {
+                padding: 1.5rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 0.5rem;
+            }
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="payment-header">
+        <div class="logo">
+            <i class="fas fa-camera-retro"></i>
+            <h1>CÉRÉMONIA</h1>
+        </div>
+        <h2><i class="fas fa-lock"></i> Paiement sécurisé</h2>
+        <p>Abonnement Premium - Traitement en temps réel</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="payment-main">
+        <div class="payment-container">
+            <div class="payment-body">
+                <!-- Payment Steps -->
+                <div class="payment-steps">
+                    <div class="payment-step active" id="step-1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Méthode de paiement</div>
+                    </div>
+                    <div class="payment-step" id="step-2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Informations</div>
+                    </div>
+                    <div class="payment-step" id="step-3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Confirmation</div>
+                    </div>
+                </div>
+                
+                <!-- Payment Summary -->
+                <div class="payment-summary">
+                    <h4>Récapitulatif de commande</h4>
+                    <div class="summary-item">
+                        <span>Formule Premium (12 mois)</span>
+                        <span>25 USD</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Fonctionnalités avancées</span>
+                        <span>Incluses</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Support prioritaire</span>
+                        <span>Inclus</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total à payer</span>
+                        <span>25 USD</span>
+                    </div>
+                </div>
+                
+                <!-- Step 1: Payment Method Selection -->
+                <div id="payment-step-1" class="payment-step-content active">
+                    <h3 style="text-align: center; margin-bottom: 2rem; color: var(--secondary-color);">
+                        Choisissez votre méthode de paiement
+                    </h3>
+                    
+                    <div class="payment-methods-grid">
+                        <div class="payment-method-card" onclick="selectPaymentMethod('visa')">
+                            <i class="fab fa-cc-visa"></i>
+                            <h4>Carte Visa/Mastercard</h4>
+                            <p>Carte de crédit ou débit</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-shield-alt"></i> Sécurisé SSL
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method-card" onclick="selectPaymentMethod('mobile_money')">
+                            <i class="fas fa-mobile-alt"></i>
+                            <h4>Mobile Money</h4>
+                            <p>Vodacom, Airtel, Orange</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-bolt"></i> Transaction instantanée
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method-card" onclick="selectPaymentMethod('mpesa')">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <h4>M-Pesa</h4>
+                            <p>Service M-Pesa Kenya</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-check-circle"></i> 99% de succès
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method-card" onclick="selectPaymentMethod('airtel')">
+                            <i class="fas fa-sim-card"></i>
+                            <h4>Airtel Money</h4>
+                            <p>Airtel Africa</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-globe-africa"></i> Disponible en RDC
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method-card" onclick="selectPaymentMethod('orange')">
+                            <i class="fas fa-sim-card"></i>
+                            <h4>Orange Money</h4>
+                            <p>Orange Africa</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-leaf"></i> Éco-responsable
+                            </div>
+                        </div>
+                        
+                        <div class="payment-method-card" onclick="selectPaymentMethod('oft')">
+                            <i class="fas fa-qrcode"></i>
+                            <h4>OFT Payment</h4>
+                            <p>QR Code sécurisé</p>
+                            <div style="margin-top: 10px; font-size: 0.8rem; color: var(--accent-color);">
+                                <i class="fas fa-qrcode"></i> Scan & Pay
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 3rem;">
+                        <button class="btn btn-primary btn-lg" onclick="nextPaymentStep()" id="next-step-btn" disabled>
+                            Suivant <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Payment Form -->
+                <div id="payment-step-2" class="payment-step-content">
+                    <h3 style="text-align: center; margin-bottom: 2rem; color: var(--secondary-color);" id="payment-form-title">
+                        Informations de paiement
+                    </h3>
+                    
+                    <!-- Visa/Mastercard Form -->
+                    <div id="visa-form" class="payment-form">
+                        <form id="visaPaymentForm">
+                            <div class="form-group">
+                                <label for="cardNumber"><i class="fas fa-credit-card"></i> Numéro de carte *</label>
+                                <input type="text" id="cardNumber" class="form-control" 
+                                       placeholder="1234 5678 9012 3456" maxlength="19" 
+                                       oninput="formatCardNumber(this)" required>
+                                <small style="color: #666; display: block; margin-top: 5px;">
+                                    Entrez les 16 chiffres de votre carte
+                                </small>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="cardExpiry"><i class="fas fa-calendar-alt"></i> Date d'expiration *</label>
+                                    <input type="text" id="cardExpiry" class="form-control" 
+                                           placeholder="MM/AA" maxlength="5" 
+                                           oninput="formatExpiryDate(this)" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="cardCVC"><i class="fas fa-lock"></i> Code CVC *</label>
+                                    <input type="password" id="cardCVC" class="form-control" 
+                                           placeholder="123" maxlength="4" 
+                                           oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
+                                    <small style="color: #666; display: block; margin-top: 5px;">
+                                        3 chiffres au dos de votre carte
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="cardName"><i class="fas fa-user"></i> Nom sur la carte *</label>
+                                <input type="text" id="cardName" class="form-control" 
+                                       placeholder="JEAN DUPONT" required>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <strong>Sécurité garantie :</strong> Vos informations bancaires sont chiffrées et protégées. 
+                                    Aucune donnée n'est stockée sur nos serveurs. Certification PCI-DSS niveau 1.
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Mobile Money Form -->
+                    <div id="mobile-money-form" class="payment-form">
+                        <form id="mobileMoneyForm">
+                            <div class="form-group">
+                                <label for="mobileNumber"><i class="fas fa-phone"></i> Numéro Mobile Money *</label>
+                                <input type="tel" id="mobileNumber" class="form-control" 
+                                       placeholder="+243 99 060 1417" 
+                                       oninput="formatPhoneNumber(this)" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="mobileProvider"><i class="fas fa-network-wired"></i> Opérateur *</label>
+                                <select id="mobileProvider" class="form-control" required>
+                                    <option value="">Sélectionnez votre opérateur</option>
+                                    <option value="vodacom">Vodacom Congo</option>
+                                    <option value="airtel">Airtel RDC</option>
+                                    <option value="orange">Orange RDC</option>
+                                    <option value="africell">Africell RDC</option>
+                                </select>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <strong>Instructions :</strong> Vous recevrez une demande de confirmation sur votre téléphone. 
+                                    Approuvez la transaction dans l'application de votre opérateur.
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- OFT QR Code Form -->
+                    <div id="oft-form" class="payment-form">
+                        <div style="text-align: center;">
+                            <h4 style="margin-bottom: 1rem; color: var(--secondary-color);">
+                                <i class="fas fa-qrcode"></i> Scan & Pay avec OFT
+                            </h4>
+                            <p>Scannez ce QR Code avec l'application OFT de votre banque</p>
+                            
+                            <div class="oft-qr-container">
+                                <div id="oft-qrcode"></div>
+                            </div>
+                            
+                            <div class="transaction-details">
+                                <p><strong>Marchand :</strong> <span>CÉRÉMONIA SARL</span></p>
+                                <p><strong>Montant :</strong> <span>25 USD</span></p>
+                                <p><strong>ID Transaction :</strong> <span id="oft-transaction-id">OFT-2025-00123</span></p>
+                                <p><strong>Date :</strong> <span id="oft-date">${new Date().toLocaleDateString('fr-FR')}</span></p>
+                            </div>
+                            
+                            <div style="margin-top: 1.5rem;">
+                                <p><i class="fas fa-clock"></i> Ce QR Code expire dans :</p>
+                                <div class="timer-display" id="oft-timer">05:00</div>
+                                <p style="color: #666; font-size: 0.9rem;">
+                                    Après expiration, un nouveau QR Code sera généré automatiquement
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- M-Pesa Form -->
+                    <div id="mpesa-form" class="payment-form">
+                        <div style="text-align: center;">
+                            <h4 style="margin-bottom: 1rem; color: var(--secondary-color);">
+                                <i class="fas fa-money-bill-wave"></i> Paiement M-Pesa
+                            </h4>
+                            
+                            <div class="alert alert-info" style="text-align: left;">
+                                <strong><i class="fas fa-list-ol"></i> Instructions M-Pesa :</strong>
+                                <ol style="margin-left: 1.5rem; margin-top: 10px;">
+                                    <li>Ouvrez l'application M-Pesa sur votre téléphone ou tapez *1122# et suivez les instructions</li>
+                                    <li>Sélectionnez "Payez Ceremonia M-PESA"</li>
+                                    <li>Choisissez "Pay Bill"</li>
+                                    <li>Entrez le numéro de business : <strong>123456</strong></li>
+                                    <li>Compte : <strong>CEREMONIA</strong></li>
+                                    <li>Montant : <strong>25</strong></li>
+                                    <li>Entrez votre code M-PESA et confirmez</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="form-group" style="max-width: 400px; margin: 2rem auto;">
+                                <label for="mpesaCode"><i class="fas fa-receipt"></i> Code de transaction M-PESA *</label>
+                                <input type="text" id="mpesaCode" class="form-control" 
+                                       placeholder="Entrez le code reçu par SMS (ex: RFT8H92)" required>
+                                <small style="color: #666; display: block; margin-top: 5px;">
+                                    Code à 8-10 caractères reçu après confirmation
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Airtel Money Form -->
+                    <div id="airtel-form" class="payment-form">
+                        <div style="text-align: center;">
+                            <h4 style="margin-bottom: 1rem; color: var(--secondary-color);">
+                                <i class="fas fa-sim-card"></i> Paiement Airtel Money
+                            </h4>
+                            
+                            <div class="alert alert-info" style="text-align: left;">
+                                <strong><i class="fas fa-list-ol"></i> Instructions Airtel Money :</strong>
+                                <ol style="margin-left: 1.5rem; margin-top: 10px;">
+                                    <li>Composez <strong>*501#</strong> sur votre téléphone</li>
+                                    <li>Sélectionnez "Paiement de marchand"</li>
+                                    <li>Code marchand : <strong>CEREMONIA23456</strong></li>
+                                    <li>Montant : <strong>25</strong></li>
+                                    <li>Confirmez avec votre code secret</li>
+                                    <li>Notez le code de transaction reçu</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="form-group" style="max-width: 400px; margin: 2rem auto;">
+                                <label for="airtelCode"><i class="fas fa-receipt"></i> Code de transaction Airtel *</label>
+                                <input type="text" id="airtelCode" class="form-control" 
+                                       placeholder="Entrez le code de transaction" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Orange Money Form -->
+                    <div id="orange-form" class="payment-form">
+                        <div style="text-align: center;">
+                            <h4 style="margin-bottom: 1rem; color: var(--secondary-color);">
+                                <i class="fas fa-sim-card"></i> Paiement Orange Money
+                            </h4>
+                            
+                            <div class="alert alert-info" style="text-align: left;">
+                                <strong><i class="fas fa-list-ol"></i> Instructions Orange Money :</strong>
+                                <ol style="margin-left: 1.5rem; margin-top: 10px;">
+                                    <li>Composez <strong>*144#</strong> sur votre téléphone</li>
+                                    <li>Sélectionnez "Payer une facture"</li>
+                                    <li>Code facture : <strong>CEREM123</strong></li>
+                                    <li>Montant : <strong>25</strong></li>
+                                    <li>Confirmez avec votre code PIN</li>
+                                    <li>Attendez le SMS de confirmation</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="form-group" style="max-width: 400px; margin: 2rem auto;">
+                                <label for="orangeRef"><i class="fas fa-hashtag"></i> Référence de paiement *</label>
+                                <input type="text" id="orangeRef" class="form-control" 
+                                       placeholder="Entrez la référence du paiement" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 3rem;">
+                        <button class="btn btn-secondary" onclick="prevPaymentStep()">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </button>
+                        <button class="btn btn-primary" onclick="processPayment()" id="process-payment-btn">
+                            <i class="fas fa-lock"></i> Payer maintenant 25 $
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Payment Status -->
+                <div id="payment-step-3" class="payment-step-content">
+                    <div class="payment-status" id="payment-status-container">
+                        <!-- Payment status will be dynamically loaded here -->
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button class="btn btn-success" onclick="goToDashboard()" id="dashboard-btn">
+                            <i class="fas fa-tachometer-alt"></i> Accéder au tableau de bord
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadReceipt()" id="receipt-btn" style="margin-left: 1rem;">
+                            <i class="fas fa-receipt"></i> Télécharger le reçu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Badges -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <div style="display: inline-flex; gap: 2rem; flex-wrap: wrap; justify-content: center;">
+                <div style="background: white; padding: 1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+                    <i class="fas fa-shield-alt" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                    <div style="text-align: left;">
+                        <div style="font-weight: bold; color: var(--secondary-color);">SSL Sécurisé</div>
+                        <div style="font-size: 0.8rem; color: #666;">Chiffrement 256-bit</div>
+                    </div>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+                    <i class="fas fa-lock" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                    <div style="text-align: left;">
+                        <div style="font-weight: bold; color: var(--secondary-color);">PCI-DSS</div>
+                        <div style="font-size: 0.8rem; color: #666;">Certifié niveau 1</div>
+                    </div>
+                </div>
+                <div style="background: white; padding: 1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+                    <i class="fas fa-bolt" style="color: var(--accent-color); font-size: 1.5rem;"></i>
+                    <div style="text-align: left;">
+                        <div style="font-weight: bold; color: var(--secondary-color);">Paiement Instantané</div>
+                        <div style="font-size: 0.8rem; color: #666;">Confirmation en 2s</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="payment-footer">
+        <div>
+            <p>&copy; 2025 CÉRÉMONIA - Plateforme de souvenirs événementiels</p>
+            <p style="color: #aaa; font-size: 0.9rem; margin-top: 0.5rem;">
+                Service client : +243 990 601 417 | support henockaduma2@gmail.com
+            </p>
+            <div class="secure-payment">
+                <i class="fas fa-lock"></i>
+                <span>Paiement 100% sécurisé - Vos données bancaires sont protégées</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Configuration API
+        const API_CONFIG = {
+            BASE_URL: 'http://localhost:3001/api/v1',
+            API_KEY: 'CEREMONIA_API_KEY_2024_SECURE',
+            EVENT_ID: null // Will be set from URL or localStorage
+        };
+        
+        // État de l'application
+        const state = {
+            payment: {
+                selectedMethod: null,
+                currentStep: 1,
+                transactionId: null,
+                oftTimer: null,
+                timerInterval: null,
+                paymentData: null
+            },
+            userToken: localStorage.getItem('ceremonia_token'),
+            currentPlan: 'free'
+        };
+        
+        // Fonctions de formatage
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\s+/g, '').replace(/[^0-9]/g, '');
+            let formatted = '';
+            
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += ' ';
+                }
+                formatted += value[i];
+            }
+            
+            input.value = formatted.substring(0, 19);
+            validateCardNumber(value);
+        }
+        
+        function formatExpiryDate(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            
+            if (value.length >= 2) {
+                input.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            } else {
+                input.value = value;
+            }
+            
+            validateExpiryDate(value);
+        }
+        
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/\s+/g, '').replace(/[^0-9+]/g, '');
+            
+            if (value.startsWith('+')) {
+                if (value.length > 3) {
+                    input.value = value.substring(0, 3) + ' ' + value.substring(3);
+                } else {
+                    input.value = value;
+                }
+            }
+        }
+        
+        function validateCardNumber(number) {
+            const cleanNumber = number.replace(/\s+/g, '');
+            if (cleanNumber.length >= 16) {
+                // Simuler la validation de la marque de carte
+                const firstDigit = cleanNumber.charAt(0);
+                let cardType = 'Visa/Mastercard';
+                if (firstDigit === '4') cardType = 'Visa';
+                if (firstDigit === '5') cardType = 'Mastercard';
+                if (firstDigit === '3') cardType = 'American Express';
+                
+                // Afficher le type de carte
+                const cardInfo = document.getElementById('card-type-info');
+                if (!cardInfo) {
+                    const div = document.createElement('div');
+                    div.id = 'card-type-info';
+                    div.style.cssText = 'margin-top: 5px; font-size: 0.9rem; color: var(--accent-color);';
+                    div.innerHTML = `<i class="fab fa-cc-${cardType.toLowerCase().replace(' ', '')}"></i> ${cardType}`;
+                    document.getElementById('cardNumber').parentNode.appendChild(div);
+                }
+                return true;
+            }
+            return false;
+        }
+        
+        function validateExpiryDate(value) {
+            if (value.length >= 4) {
+                const month = parseInt(value.substring(0, 2));
+                const year = parseInt('20' + value.substring(2, 4));
+                const currentYear = new Date().getFullYear();
+                const currentMonth = new Date().getMonth() + 1;
+                
+                if (month < 1 || month > 12) {
+                    showFieldError('cardExpiry', 'Mois invalide (01-12)');
+                    return false;
+                }
+                
+                if (year < currentYear || (year === currentYear && month < currentMonth)) {
+                    showFieldError('cardExpiry', 'Carte expirée');
+                    return false;
+                }
+                
+                clearFieldError('cardExpiry');
+                return true;
+            }
+            return false;
+        }
+        
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            field.style.borderColor = 'var(--danger-color)';
+            field.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+            
+            let errorDiv = field.parentNode.querySelector('.field-error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error';
+                errorDiv.style.cssText = 'color: var(--danger-color); font-size: 0.85rem; margin-top: 5px;';
+                field.parentNode.appendChild(errorDiv);
+            }
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+        }
+        
+        function clearFieldError(fieldId) {
+            const field = document.getElementById(fieldId);
+            field.style.borderColor = '';
+            field.style.boxShadow = '';
+            
+            const errorDiv = field.parentNode.querySelector('.field-error');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+        
+        // Gestion du flux de paiement
+        function selectPaymentMethod(method) {
+            state.payment.selectedMethod = method;
+            
+            // Mettre à jour l'UI
+            document.querySelectorAll('.payment-method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+            
+            // Activer le bouton suivant
+            document.getElementById('next-step-btn').disabled = false;
+            document.getElementById('next-step-btn').innerHTML = 
+                `Suivant <i class="fas fa-arrow-right"></i> (${getMethodName(method)})`;
+        }
+        
+        function getMethodName(method) {
+            const methods = {
+                'visa': 'Carte Bancaire',
+                'mobile_money': 'Mobile Money',
+                'mpesa': 'M-Pesa',
+                'airtel': 'Airtel Money',
+                'orange': 'Orange Money',
+                'oft': 'OFT QR Code'
+            };
+            return methods[method] || method;
+        }
+        
+        function nextPaymentStep() {
+            if (!state.payment.selectedMethod) {
+                showAlert('Veuillez sélectionner une méthode de paiement', 'warning');
+                return;
+            }
+            
+            // Mettre à jour les étapes
+            document.getElementById('step-1').classList.remove('active');
+            document.getElementById('step-1').classList.add('completed');
+            document.getElementById('step-2').classList.add('active');
+            
+            // Changer de section
+            document.getElementById('payment-step-1').classList.remove('active');
+            document.getElementById('payment-step-2').classList.add('active');
+            
+            // Mettre à jour le titre
+            document.getElementById('payment-form-title').textContent = 
+                `Paiement par ${getMethodName(state.payment.selectedMethod)}`;
+            
+            // Afficher le formulaire approprié
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            const formId = `${state.payment.selectedMethod}-form`;
+            document.getElementById(formId).classList.add('active');
+            
+            // Gestion spéciale pour OFT
+            if (state.payment.selectedMethod === 'oft') {
+                generateOFTQRCode();
+                startOFTTimer();
+            }
+            
+            state.payment.currentStep = 2;
+        }
+        
+        function prevPaymentStep() {
+            // Mettre à jour les étapes
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-1').classList.remove('completed');
+            document.getElementById('step-1').classList.add('active');
+            
+            // Changer de section
+            document.getElementById('payment-step-2').classList.remove('active');
+            document.getElementById('payment-step-1').classList.add('active');
+            
+            // Arrêter le timer OFT si actif
+            if (state.payment.selectedMethod === 'oft' && state.payment.timerInterval) {
+                clearInterval(state.payment.timerInterval);
+                state.payment.timerInterval = null;
+            }
+            
+            state.payment.currentStep = 1;
+        }
+        
+        // Génération QR Code OFT
+        function generateOFTQRCode() {
+            // Générer un ID de transaction
+            state.payment.transactionId = `OFT-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+            document.getElementById('oft-transaction-id').textContent = state.payment.transactionId;
+            
+            // Mettre à jour la date
+            document.getElementById('oft-date').textContent = new Date().toLocaleDateString('fr-FR');
+            
+            // Générer le QR Code
+            const qrContainer = document.getElementById('oft-qrcode');
+            qrContainer.innerHTML = '';
+            
+            const oftData = {
+                transactionId: state.payment.transactionId,
+                amount: 25,
+                currency: 'USD',
+                merchant: 'HenoBuild Entreprise',
+                merchantId: 'CEREM123456',
+                timestamp: new Date().toISOString(),
+                description: 'Abonnement Premium CÉRÉMONIA - 12 mois',
+                callbackUrl: `${window.location.origin}/payment-callback`
+            };
+            
+            QRCode.toCanvas(qrContainer, JSON.stringify(oftData), {
+                width: 200,
+                height: 200,
+                color: {
+                    dark: '#166088',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) {
+                    console.error('Erreur génération QR Code:', error);
+                    showAlert('Erreur lors de la génération du QR Code', 'danger');
+                }
+            });
+        }
+        
+        function startOFTTimer() {
+            let timeLeft = 5 * 60; // 5 minutes en secondes
+            
+            const updateTimer = () => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                const timerElement = document.getElementById('oft-timer');
+                if (timerElement) {
+                    timerElement.textContent = 
+                        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    if (timeLeft <= 60) { // Dernière minute
+                        timerElement.style.color = 'var(--danger-color)';
+                        timerElement.classList.add('pulse');
+                    }
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(state.payment.timerInterval);
+                        timerElement.textContent = "00:00";
+                        timerElement.style.color = 'var(--danger-color)';
+                        document.getElementById('process-payment-btn').disabled = true;
+                        showAlert('QR Code expiré. Veuillez générer un nouveau code.', 'warning');
+                    }
+                }
+                timeLeft--;
+            };
+            
+            updateTimer();
+            state.payment.timerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        // Traitement du paiement
+        async function processPayment() {
+            // Désactiver le bouton
+            const processBtn = document.getElementById('process-payment-btn');
+            processBtn.disabled = true;
+            const originalText = processBtn.innerHTML;
+            processBtn.innerHTML = '<div class="spinner"></div> Traitement en cours...';
+            
+            try {
+                // Valider les données du formulaire
+                if (!validatePaymentForm()) {
+                    throw new Error('Veuillez corriger les erreurs dans le formulaire');
+                }
+                
+                // Préparer les données du paiement
+                const paymentData = preparePaymentData();
+                
+                // Appel API pour le traitement du paiement
+                const response = await fetch(`${API_CONFIG.BASE_URL}/payments/process`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_CONFIG.API_KEY,
+                        'Authorization': state.userToken ? `Bearer ${state.userToken}` : ''
+                    },
+                    body: JSON.stringify(paymentData)
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Erreur lors du traitement du paiement');
+                }
+                
+                // Si succès, créer l'abonnement
+                if (result.success) {
+                    await createSubscription(result.data.transactionId);
+                } else {
+                    throw new Error('Paiement refusé');
+                }
+                
+            } catch (error) {
+                console.error('Erreur paiement:', error);
+                showPaymentStatus(false, {
+                    error: error.message,
+                    errorCode: 'PAYMENT_FAILED'
+                });
+                processBtn.innerHTML = originalText;
+                processBtn.disabled = false;
+            }
+        }
+        
+        function validatePaymentForm() {
+            const method = state.payment.selectedMethod;
+            
+            switch(method) {
+                case 'visa':
+                    const cardNumber = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+                    const cardExpiry = document.getElementById('cardExpiry').value;
+                    const cardCVC = document.getElementById('cardCVC').value;
+                    const cardName = document.getElementById('cardName').value;
+                    
+                    if (!cardNumber || cardNumber.length !== 16) {
+                        showAlert('Numéro de carte invalide (16 chiffres requis)', 'danger');
+                        return false;
+                    }
+                    
+                    if (!cardExpiry || !validateExpiryDate(cardExpiry.replace(/\//g, ''))) {
+                        showAlert('Date d\'expiration invalide', 'danger');
+                        return false;
+                    }
+                    
+                    if (!cardCVC || cardCVC.length < 3) {
+                        showAlert('Code CVC invalide', 'danger');
+                        return false;
+                    }
+                    
+                    if (!cardName || cardName.trim().length < 2) {
+                        showAlert('Nom sur la carte invalide', 'danger');
+                        return false;
+                    }
+                    
+                    return true;
+                    
+                case 'mobile_money':
+                    const mobileNumber = document.getElementById('mobileNumber').value;
+                    const mobileProvider = document.getElementById('mobileProvider').value;
+                    
+                    if (!mobileNumber || mobileNumber.length < 10) {
+                        showAlert('Numéro de téléphone invalide', 'danger');
+                        return false;
+                    }
+                    
+                    if (!mobileProvider) {
+                        showAlert('Veuillez sélectionner un opérateur', 'danger');
+                        return false;
+                    }
+                    
+                    return true;
+                    
+                case 'oft':
+                    // Vérifier si le QR Code n'a pas expiré
+                    const timerText = document.getElementById('oft-timer').textContent;
+                    if (timerText === '00:00') {
+                        showAlert('QR Code expiré. Veuillez générer un nouveau code.', 'danger');
+                        return false;
+                    }
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+        
+        function preparePaymentData() {
+            const baseData = {
+                method: state.payment.selectedMethod,
+                amount: 25,
+                currency: 'USD',    
+                description: 'Abonnement Premium CÉRÉMONIA - 12 mois',
+                eventId: API_CONFIG.EVENT_ID
+            };
+            
+            switch(state.payment.selectedMethod) {
+                case 'visa':
+                    return {
+                        ...baseData,
+                        cardDetails: {
+                            number: document.getElementById('cardNumber').value.replace(/\s+/g, ''),
+                            expMonth: document.getElementById('cardExpiry').value.split('/')[0],
+                            expYear: '20' + document.getElementById('cardExpiry').value.split('/')[1],
+                            cvc: document.getElementById('cardCVC').value,
+                            name: document.getElementById('cardName').value
+                        }
+                    };
+                    
+                case 'mobile_money':
+                    return {
+                        ...baseData,
+                        details: {
+                            phone: document.getElementById('mobileNumber').value,
+                            provider: document.getElementById('mobileProvider').value
+                        }
+                    };
+                    
+                case 'oft':
+                    return {
+                        ...baseData,
+                        details: {
+                            transactionId: state.payment.transactionId,
+                            qrScanned: true
+                        }
+                    };
+                    
+                default:
+                    return baseData;
+            }
+        }
+        
+        async function createSubscription(transactionId) {
+            try {
+                const response = await fetch(`${API_CONFIG.BASE_URL}/subscriptions/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_CONFIG.API_KEY,
+                        'Authorization': state.userToken ? `Bearer ${state.userToken}` : ''
+                    },
+                    body: JSON.stringify({
+                        plan: 'premium',
+                        billingCycle: 'annual',
+                        amount: 25,
+                        paymentReference: transactionId
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.error || 'Erreur création abonnement');
+                }
+                
+                // Mettre à jour les étapes
+                document.getElementById('step-2').classList.remove('active');
+                document.getElementById('step-2').classList.add('completed');
+                document.getElementById('step-3').classList.add('active');
+                
+                // Changer de section
+                document.getElementById('payment-step-2').classList.remove('active');
+                document.getElementById('payment-step-3').classList.add('active');
+                
+                // Afficher le statut de succès
+                showPaymentStatus(true, {
+                    transactionId,
+                    subscriptionId: result.data?.subscription?.subscriptionId,
+                    amount: 25
+                });
+                
+                // Sauvegarder le token d'abonnement
+                if (result.data?.subscription) {
+                    localStorage.setItem('ceremonia_subscription', JSON.stringify(result.data.subscription));
+                }
+                
+            } catch (error) {
+                console.error('Erreur création abonnement:', error);
+                showPaymentStatus(false, {
+                    error: 'Paiement réussi mais erreur création abonnement',
+                    errorCode: 'SUBSCRIPTION_ERROR'
+                });
+            }
+        }
+        
+        function showPaymentStatus(isSuccess, data) {
+            const statusContainer = document.getElementById('payment-status-container');
+            
+            if (isSuccess) {
+                statusContainer.className = 'payment-status status-success';
+                statusContainer.innerHTML = `
+                    <div class="status-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Paiement réussi !</h3>
+                    <p>Votre abonnement Premium a été activé avec succès.</p>
+                    
+                    <div class="transaction-details">
+                        <p><strong>ID Transaction :</strong> <span>${data.transactionId}</span></p>
+                        <p><strong>Abonnement :</strong> <span>${data.subscriptionId || 'SUB-PREM-' + Date.now()}</span></p>
+                        <p><strong>Montant :</strong> <span>25 USD</span></p>
+                        <p><strong>Date :</strong> <span>${new Date().toLocaleDateString('fr-FR')}</span></p>
+                        <p><strong>Expiration :</strong> <span>${new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toLocaleDateString('fr-FR')}</span></p>
+                    </div>
+                    
+                    <div style="margin-top: 2rem;">
+                        <div class="alert alert-success">
+                            <i class="fas fa-gift"></i>
+                            <div>
+                                <strong>Félicitations !</strong> Vous avez maintenant accès à toutes les fonctionnalités Premium :
+                                <ul style="margin-left: 1.5rem; margin-top: 10px;">
+                                    <li>Événements illimités</li>
+                                    <li>Stockage étendu (50GB)</li>
+                                    <li>QR Codes personnalisés</li>
+                                    <li>Support prioritaire 24/7</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusContainer.className = 'payment-status status-error';
+                statusContainer.innerHTML = `
+                    <div class="status-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h3>Paiement échoué</h3>
+                    <p>${data.error || 'Une erreur est survenue lors du traitement de votre paiement.'}</p>
+                    <p><strong>Code d'erreur :</strong> ${data.errorCode || 'INCONNU'}</p>
+                    
+                    <div style="margin-top: 2rem;">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Que faire ?</strong>
+                                <ul style="margin-left: 1.5rem; margin-top: 10px;">
+                                    <li>Vérifiez vos informations de paiement</li>
+                                    <li>Assurez-vous d'avoir suffisamment de fonds</li>
+                                    <li>Réessayez avec une autre méthode de paiement</li>
+                                    <li>Contactez notre support si le problème persiste</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-warning mt-2" onclick="prevPaymentStep()">
+                            <i class="fas fa-redo"></i> Réessayer le paiement
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        function showAlert(message, type = 'info') {
+            // Créer l'alerte
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                z-index: 9999;
+                max-width: 400px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: fadeIn 0.3s ease;
+            `;
+            
+            const icons = {
+                'info': 'info-circle',
+                'success': 'check-circle',
+                'warning': 'exclamation-triangle',
+                'danger': 'times-circle'
+            };
+            
+            alertDiv.innerHTML = `
+                <i class="fas fa-${icons[type]}" style="color: var(--${type}-color);"></i>
+                <div>${message}</div>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; cursor: pointer; margin-left: auto; color: #666;">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Auto-suppression après 5 secondes
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        function goToDashboard() {
+            window.location.href = 'index.html';
+        }
+        
+        function downloadReceipt() {
+            // Générer un reçu PDF simulé
+            const receiptContent = `
+                RECU DE PAIEMENT - CÉRÉMONIA
+                ================================
+                
+                Date: ${new Date().toLocaleDateString('fr-FR')}
+                Heure: ${new Date().toLocaleTimeString('fr-FR')}
+                
+                Détails de la transaction:
+                --------------------------
+                ID Transaction: ${state.payment.transactionId || 'N/A'}
+                Montant: 25 USD
+                Méthode: ${getMethodName(state.payment.selectedMethod)}
+                Description: Abonnement Premium 12 mois
+                
+                Détails de l'abonnement:
+                -------------------------
+                Plan: Premium
+                Période: 12 mois
+                Date d'activation: ${new Date().toLocaleDateString('fr-FR')}
+                Date d'expiration: ${new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toLocaleDateString('fr-FR')}
+                
+                Merci pour votre confiance !
+                CÉRÉMONIA - Votre plateforme événementielle
+                support henockaduma2@gmail.com | +243 990 601 417
+            `;
+            
+            const blob = new Blob([receiptContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `recu_ceremonia_${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showAlert('Reçu téléchargé avec succès', 'success');
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Récupérer l'ID de l'événement depuis l'URL ou le localStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            API_CONFIG.EVENT_ID = urlParams.get('eventId') || localStorage.getItem('current_event_id');
+            
+            // Vérifier si l'utilisateur est connecté
+            if (!state.userToken) {
+                showAlert('Vous devez être connecté pour effectuer un paiement', 'warning');
+                setTimeout(() => {
+                    window.location.href = 'index.html?section=login';
+                }, 2000);
+            }
+            
+            // Configurer la date par défaut pour les cartes
+            const now = new Date();
+            const nextYear = now.getFullYear() + 1;
+            const nextMonth = (now.getMonth() + 1).toString().padStart(2, '0');
+            const nextYearShort = nextYear.toString().slice(-2);
+            
+            document.getElementById('cardExpiry').placeholder = `${nextMonth}/${nextYearShort}`;
+            
+            // Afficher un message de bienvenue
+            setTimeout(() => {
+                showAlert('Paiement sécurisé activé. Vos données sont protégées.', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
